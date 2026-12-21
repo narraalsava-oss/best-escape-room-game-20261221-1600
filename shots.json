@@ -1,0 +1,9 @@
+{
+  "viewport": [1280, 800],
+  "shots": [
+    { "file": "screenshots/1-cover.jpg", "url": "game/index.html?shot=cover", "shows": "whole room one frame, 3 labelled locks, plain-sight clocks and rug, inventory, LOCKS 1/3" },
+    { "file": "screenshots/2-clue.jpg", "url": "game/index.html?shot=clue", "shows": "four stopped clocks close-up with journal clue, hours readable" },
+    { "file": "screenshots/3-keypad.jpg", "url": "game/index.html?shot=keypad", "shows": "keypad safe close-up, digits 729 entered, format stated on the lock" },
+    { "file": "screenshots/4-escape.jpg", "url": "game/index.html?shot=escape", "shows": "dial solved, door open on dawn, LOCKS 3/3, escape time and hints" }
+  ]
+}
