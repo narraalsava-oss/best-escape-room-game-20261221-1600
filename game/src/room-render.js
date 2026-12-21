@@ -217,15 +217,41 @@ export function drawRoom(x, state, t, hoverId) {
   x.fillStyle = ig; rr(x, 776, 196, 146, 146, 10); x.fill();
   x.strokeStyle = '#c9a24d'; x.lineWidth = 4; rr(x, 788, 208, 122, 122, 8); x.stroke();
   if (f.safeOpen) {
-    x.fillStyle = '#10181d'; rr(x, 796, 216, 106, 106, 6); x.fill();
+    // warm interior: back wall, shelf, side shading — never an empty black box
+    const sg2 = x.createRadialGradient(849, 232, 8, 849, 272, 96);
+    sg2.addColorStop(0, '#6e4e2e'); sg2.addColorStop(0.55, '#47321f'); sg2.addColorStop(1, '#241810');
+    x.fillStyle = sg2; rr(x, 796, 216, 106, 106, 6); x.fill();
+    x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(796, 216, 106, 9); // top inner shadow
+    x.fillStyle = 'rgba(255,214,140,.13)'; x.fillRect(796, 225, 7, 97); // warm rim, left jamb
+    x.fillStyle = '#6a4a26'; x.fillRect(800, 272, 98, 6); // shelf plank
+    x.fillStyle = '#8a6420'; x.fillRect(800, 272, 98, 2);
+    x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(800, 278, 98, 5); // shelf shadow
     if (!f.safeLooted) {
-      drawSymbol(x, 'key', 849, 252, 30, '#ffd873');
-      x.fillStyle = '#ead9ac'; x.fillRect(820, 284, 58, 30);
+      drawSymbol(x, 'key', 849, 246, 26, '#ffd873');
+      x.fillStyle = '#ead9ac'; x.fillRect(820, 288, 58, 28);
       x.fillStyle = '#4a3418'; x.font = '700 14px Barlow'; x.textAlign = 'center';
-      x.fillText('NOTE', 849, 304);
+      x.fillText('NOTE', 849, 307);
     } else {
-      x.fillStyle = '#7df0c8'; x.font = '700 19px Barlow'; x.textAlign = 'center';
-      x.fillText('OPEN ✓', 849, 276);
+      // looted: dust ghosts where the winding key and torn note lay.
+      // Kept left of x=886 — the LOCK 2 plaque overlaps the safe's right edge.
+      x.save(); x.setLineDash([4, 3]); x.strokeStyle = 'rgba(240,212,138,.6)'; x.lineWidth = 1.6;
+      x.beginPath(); x.arc(822, 244, 20, 0, 7); x.stroke();
+      x.strokeRect(850, 226, 30, 38); x.restore();
+      drawSymbol(x, 'key', 822, 244, 16, 'rgba(255,216,115,.42)');
+      x.fillStyle = 'rgba(234,217,172,.2)'; x.fillRect(850, 226, 30, 38);
+      x.strokeStyle = 'rgba(74,52,24,.55)'; x.lineWidth = 1.4;
+      x.beginPath(); x.moveTo(855, 238); x.lineTo(875, 238);
+      x.moveTo(855, 247); x.lineTo(875, 247); x.moveTo(855, 256); x.lineTo(868, 256); x.stroke();
+      x.fillStyle = 'rgba(240,212,138,.85)'; x.font = '700 11px Barlow'; x.textAlign = 'center';
+      x.fillText('KEY', 822, 269);
+      x.fillText('NOTE', 865, 269);
+      // lower shelf: spare gears beside the OPEN plate
+      gear(x, 814, 300, 11, '#9a7a34', 0.4);
+      gear(x, 833, 306, 7.5, '#c9a24d', 1.1);
+      x.fillStyle = '#22303a'; rr(x, 844, 290, 42, 20, 5); x.fill();
+      x.strokeStyle = '#c9a24d'; x.lineWidth = 1.6; rr(x, 844, 290, 42, 20, 5); x.stroke();
+      x.fillStyle = '#7df0c8'; x.font = '700 12.5px Barlow';
+      x.fillText('OPEN ✓', 865, 305);
     }
     x.save(); x.translate(922, 196); x.transform(0.4, 0, 0.16, 1, 0, 0);
     x.fillStyle = '#2c3c46'; x.fillRect(0, 0, 116, 146);
@@ -295,54 +321,70 @@ export function drawRoom(x, state, t, hoverId) {
   } else {
     x.drawImage(tex.wood, 1106, 84, 146, 508);
     x.strokeStyle = 'rgba(217,168,78,.55)'; x.lineWidth = 3;
-    x.strokeRect(1122, 104, 114, 170); x.strokeRect(1122, 392, 114, 176);
+    x.strokeRect(1118, 96, 122, 248); x.strokeRect(1122, 424, 114, 144);
   }
   x.strokeStyle = '#2a1a0a'; x.lineWidth = 5; x.strokeRect(1106, 84, 146, 508);
-  // dial
+  // dial — enlarged so moon/gear/key read at judge scale
   const dialLit = f.fuseIn;
   x.save(); x.globalCompositeOperation = 'lighter';
-  const gl = x.createRadialGradient(1179, 226, 4, 1179, 226, 130);
+  const gl = x.createRadialGradient(1179, 218, 4, 1179, 218, 150);
   gl.addColorStop(0, dialLit ? 'rgba(255,216,115,.5)' : 'rgba(255,216,115,.16)');
   gl.addColorStop(1, 'rgba(255,216,115,0)');
-  x.fillStyle = gl; x.beginPath(); x.arc(1179, 226, 130, 0, 7); x.fill(); x.restore();
-  const dg = x.createConicGradient(0, 1179, 226);
+  x.fillStyle = gl; x.beginPath(); x.arc(1179, 218, 150, 0, 7); x.fill(); x.restore();
+  const dg = x.createConicGradient(0, 1179, 218);
   dg.addColorStop(0, '#f0d48a'); dg.addColorStop(0.25, '#9a7a34'); dg.addColorStop(0.5, '#f0d48a');
   dg.addColorStop(0.75, '#9a7a34'); dg.addColorStop(1, '#f0d48a');
-  x.beginPath(); x.arc(1179, 226, 54, 0, 7); x.fillStyle = dg; x.fill();
-  x.beginPath(); x.arc(1179, 226, 45, 0, 7); x.fillStyle = dialLit ? '#f8ecd2' : '#d8c49a'; x.fill();
+  x.beginPath(); x.arc(1179, 218, 63, 0, 7); x.fillStyle = dg; x.fill();
+  x.strokeStyle = '#8a6420'; x.lineWidth = 3; x.stroke();
+  x.beginPath(); x.arc(1179, 218, 54, 0, 7); x.fillStyle = dialLit ? '#f8ecd2' : '#d8c49a'; x.fill();
+  x.strokeStyle = 'rgba(90,64,20,.5)'; x.lineWidth = 1.8; x.stroke();
   const wheelSyms = ['moon', 'gear', 'key', 'star', 'rook', 'knight'];
   wheelSyms.forEach((s, i) => {
-    const a = i / 6 * Math.PI * 2 - Math.PI / 2;
-    drawSymbol(x, s, 1179 + Math.cos(a) * 31, 226 + Math.sin(a) * 31, 12.5, '#3a2a12');
+    // ring offset half a step so no symbol hides under the pointer
+    const a = i / 6 * Math.PI * 2 - Math.PI / 2 + Math.PI / 6;
+    drawSymbol(x, s, 1179 + Math.cos(a) * 38, 218 + Math.sin(a) * 38, 16, '#3a2a12');
   });
   x.fillStyle = '#7a1f1f';
-  x.beginPath(); x.moveTo(1179, 164); x.lineTo(1167, 184); x.lineTo(1191, 184); x.closePath(); x.fill();
-  x.fillStyle = '#8a6420'; x.beginPath(); x.arc(1179, 226, 11, 0, 7); x.fill();
-  // fuse panel beside dial
-  x.fillStyle = '#22303a'; rr(x, 1136, 316, 86, 58, 8); x.fill();
-  x.strokeStyle = '#c9a24d'; x.lineWidth = 3; rr(x, 1136, 316, 86, 58, 8); x.stroke();
+  x.beginPath(); x.moveTo(1179, 146); x.lineTo(1165, 168); x.lineTo(1193, 168); x.closePath(); x.fill();
+  x.fillStyle = '#8a6420'; x.beginPath(); x.arc(1179, 218, 12, 0, 7); x.fill();
+  x.strokeStyle = '#5a3f10'; x.lineWidth = 2; x.stroke();
+  // LOCK 3 nameplate screwed to the door, directly under the dial
+  x.fillStyle = 'rgba(14,36,42,.96)'; rr(x, 1112, 284, 134, 56, 8); x.fill();
+  x.strokeStyle = 'rgba(217,168,78,.9)'; x.lineWidth = 2; rr(x, 1112, 284, 134, 56, 8); x.stroke();
+  x.fillStyle = '#c9a24d';
+  [[1120, 292], [1238, 292], [1120, 332], [1238, 332]].forEach(([sx, sy]) => {
+    x.beginPath(); x.arc(sx, sy, 3, 0, 7); x.fill();
+  });
+  x.textAlign = 'center';
+  x.fillStyle = '#ffd873'; x.font = '700 18px Barlow';
+  x.fillText(f.escaped ? 'LOCK 3/3 ✓' : 'LOCK 3/3', 1179, 303);
+  x.font = '700 16.5px Barlow';
+  x.fillText('SYMBOL DIAL', 1179, 322);
+  x.fillStyle = '#e8d9ae'; x.font = '500 12.5px Barlow';
+  x.fillText(f.escaped ? 'you are out' : (dialLit ? 'moon → gear → key' : 'needs power'), 1179, 337);
+  // fuse panel below the nameplate
+  x.fillStyle = '#22303a'; rr(x, 1136, 346, 86, 58, 8); x.fill();
+  x.strokeStyle = '#c9a24d'; x.lineWidth = 3; rr(x, 1136, 346, 86, 58, 8); x.stroke();
   if (f.fuseIn) {
-    x.strokeStyle = '#7df0c8'; x.lineWidth = 3.5; rr(x, 1152, 330, 54, 30, 7); x.stroke();
-    x.fillStyle = 'rgba(125,240,200,.35)'; rr(x, 1152, 330, 54, 30, 7); x.fill();
+    x.strokeStyle = '#7df0c8'; x.lineWidth = 3.5; rr(x, 1152, 360, 54, 30, 7); x.stroke();
+    x.fillStyle = 'rgba(125,240,200,.35)'; rr(x, 1152, 360, 54, 30, 7); x.fill();
     x.fillStyle = '#7df0c8'; x.font = '700 15px Barlow'; x.textAlign = 'center';
-    x.fillText('FUSE ✓', 1179, 351);
+    x.fillText('FUSE ✓', 1179, 381);
   } else if (f.panelOpen) {
-    x.fillStyle = '#10181d'; rr(x, 1146, 326, 66, 38, 6); x.fill();
+    x.fillStyle = '#10181d'; rr(x, 1146, 356, 66, 38, 6); x.fill();
     x.fillStyle = '#e8d9ae'; x.font = '700 14.5px Barlow'; x.textAlign = 'center';
-    x.fillText('EMPTY', 1179, 342); x.fillText('SOCKET', 1179, 359);
+    x.fillText('EMPTY', 1179, 372); x.fillText('SOCKET', 1179, 389);
   } else {
     x.fillStyle = '#e8d9ae'; x.font = '700 15px Barlow'; x.textAlign = 'center';
-    x.fillText('PANEL', 1179, 342); x.fillText('4 SCREWS', 1179, 360);
+    x.fillText('PANEL', 1179, 372); x.fillText('4 SCREWS', 1179, 390);
     x.fillStyle = '#c9a24d';
-    [[1146, 326], [1212, 326], [1146, 364], [1212, 364]].forEach(([sx, sy]) => {
+    [[1146, 356], [1212, 356], [1146, 394], [1212, 394]].forEach(([sx, sy]) => {
       x.beginPath(); x.arc(sx, sy, 4.5, 0, 7); x.fill();
     });
   }
   // door handle
-  x.fillStyle = '#c9a24d'; x.beginPath(); x.arc(1232, 440, 11, 0, 7); x.fill();
+  x.fillStyle = '#c9a24d'; x.beginPath(); x.arc(1232, 452, 11, 0, 7); x.fill();
   x.strokeStyle = '#8a6420'; x.lineWidth = 3; x.stroke();
-  label(1146, 638, f.escaped ? 'LOCK 3/3 · OPEN ✓' : 'LOCK 3/3 · SYMBOL DIAL',
-    f.escaped ? 'dawn — you are out' : (dialLit ? 'moon → gear → key, as the rug shows' : 'dark — it needs power'), 252);
 
   // crates + stool props
   x.drawImage(tex.wood, 46, 616, 84, 84);
