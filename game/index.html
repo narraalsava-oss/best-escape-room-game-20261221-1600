@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockmaker's Last Hour — an escape room</title>
+<style>
+@font-face{font-family:Cinzel;src:url(fonts/Cinzel-700.woff2);font-weight:700}
+@font-face{font-family:Cinzel;src:url(fonts/Cinzel-600.woff2);font-weight:600}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-500.woff2);font-weight:500}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-700.woff2);font-weight:700}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-600.woff2);font-weight:600}
+@font-face{font-family:Cormorant;src:url(fonts/CormorantGaramond-600.woff2);font-weight:600}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#08141a;font-family:Barlow,sans-serif;color:#f3e5c3}
+#stage{position:relative;width:1280px;height:800px;margin:0 auto;overflow:hidden;background:#10222a}
+canvas#room{position:absolute;inset:0;width:1280px;height:800px;display:block}
+.hud{position:absolute;left:0;right:0;display:flex;align-items:center;gap:12px;padding:10px 16px;z-index:5;pointer-events:none}
+.hud>*{pointer-events:auto}
+#topbar{top:0;background:linear-gradient(rgba(8,18,22,.95),rgba(8,18,22,0));padding-bottom:26px}
+#title{font-family:Cinzel,serif;font-weight:700;font-size:26px;letter-spacing:1.6px;color:#f0d48a;text-shadow:0 2px 10px #000;white-space:nowrap}
+.chip{background:rgba(18,38,44,.92);border:1.5px solid rgba(217,168,78,.65);border-radius:9px;
+  padding:6px 13px;font-weight:700;font-size:19px;white-space:nowrap}
+.chip b{color:#ffd873}
+#objective{margin-left:auto;background:rgba(18,38,44,.92);border:1.5px solid rgba(255,255,255,.25);
+  border-radius:9px;padding:6px 14px;font-size:18.5px;max-width:430px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bottombar{bottom:0;background:linear-gradient(rgba(8,18,22,0),rgba(8,18,22,.96) 42%);padding-top:34px;align-items:flex-end}
+#invlabel{font-family:Cinzel,serif;font-weight:700;font-size:17px;letter-spacing:2px;color:#f0d48a;padding-bottom:26px}
+.slot{width:118px;height:80px;background:rgba(22,46,53,.96);border:1.5px solid rgba(217,168,78,.55);
+  border-radius:11px;text-align:center;color:#e8d9ae;font-size:16.5px;font-weight:700;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s,border-color .08s}
+.slot svg{width:34px;height:34px}
+.slot.empty{opacity:.42;cursor:default}
+.slot.selected{border-color:#ffd873;box-shadow:0 0 0 2px #ffd87366,0 6px 18px #000a;transform:translateY(-5px)}
+.slot:hover:not(.empty){border-color:#ffd873}
+.hbtn{background:rgba(18,38,44,.95);border:1.5px solid rgba(217,168,78,.65);border-radius:10px;color:#f3e5c3;
+  font-family:Barlow,sans-serif;font-weight:700;font-size:18px;padding:12px 16px;cursor:pointer}
+.hbtn:hover{border-color:#ffd873;color:#ffd873}
+.hbtn.glow{box-shadow:0 0 16px #ffd873aa;border-color:#ffd873}
+#toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%) translateY(8px);z-index:8;
+  background:rgba(10,24,30,.96);border:1.5px solid #d9a84e;border-radius:11px;padding:11px 22px;
+  font-size:20px;font-weight:500;color:#f7ead0;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;
+  max-width:860px;text-align:center;box-shadow:0 10px 30px #000c}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#tooltip{position:absolute;z-index:7;pointer-events:none;background:rgba(10,24,30,.95);border:1.5px solid #d9a84e;
+  border-radius:8px;padding:5px 12px;font-size:17.5px;font-weight:700;color:#ffd873;display:none;white-space:nowrap}
+.panel{position:absolute;z-index:9;background:linear-gradient(160deg,rgba(20,44,52,.98),rgba(12,30,38,.98));
+  border:2px solid #d9a84e;border-radius:16px;box-shadow:0 24px 60px #000d;padding:24px 28px;display:none}
+.panel.show{display:block}
+.panel h2{font-family:Cinzel,serif;font-size:24.5px;padding-right:44px;letter-spacing:1.5px;color:#f0d48a;margin-bottom:6px}
+.panel .sub{font-size:18px;color:#e8d9ae;margin-bottom:16px}
+.closebtn{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:10px;cursor:pointer;
+  background:#12262b;border:1.5px solid #d9a84e;color:#ffd873;font-size:20px;font-weight:700}
+#keypadPanel{right:64px;top:150px;width:360px;text-align:center}
+#kpDisplay{background:#0d1c22;border:2px solid #c9a24d;border-radius:10px;color:#7df0c8;
+  font-family:ui-monospace,Menlo,monospace;font-size:44px;font-weight:700;letter-spacing:10px;padding:8px 0 8px 10px;margin-bottom:14px}
+#kpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpkey{background:#1d3038;border:1.5px solid rgba(201,162,77,.7);border-radius:11px;color:#f3e5c3;
+  font-family:Barlow,sans-serif;font-size:28px;font-weight:700;padding:13px 0;cursor:pointer}
+.kpkey:hover{background:#2a4550;border-color:#ffd873}
+.kpkey:active{transform:translateY(2px)}
+#dialPanel{right:56px;top:140px;width:430px;text-align:center}
+#dialWheels{display:flex;gap:16px;justify-content:center;margin:8px 0 16px}
+.wheel{width:112px;background:#f2e3bd;border:3px solid #c9a24d;border-radius:14px;padding:10px 0 8px;cursor:pointer;color:#3a2a12}
+.wheel svg{width:64px;height:64px}
+.wheel .wname{font-weight:700;font-size:19px;letter-spacing:1px}
+.wheel .arrows{font-size:15px;color:#8a6420;font-weight:700}
+.wheel:hover{box-shadow:0 0 18px #ffd87388}
+.wheel.dead{opacity:.45;cursor:not-allowed}
+.bigbtn{background:linear-gradient(#e8c87a,#c9a24d);border:none;border-radius:11px;color:#2a1c06;
+  font-family:Barlow,sans-serif;font-size:21px;font-weight:700;padding:13px 30px;cursor:pointer;letter-spacing:.5px}
+.bigbtn:hover{filter:brightness(1.08)}
+#journalPanel{right:44px;top:104px;width:400px;background:linear-gradient(165deg,#f3e5c0,#e6d2a2);color:#3a2a12;border-color:#8a6420}
+#journalPanel h2{color:#5a3a10}
+#journalPanel .sub{color:#6a4a1c}
+#journalEntries{font-family:Cormorant,serif;font-size:23px;line-height:1.32;font-weight:600}
+#journalEntries li{margin:0 0 10px 22px}
+#journalEntries .none{list-style:none;margin-left:0;color:#8a6a34}
+#escapePanel{left:50%;top:118px;transform:translateX(-50%);width:520px;text-align:center}
+#escapePanel .stats{display:flex;gap:14px;justify-content:center;margin:16px 0 20px}
+#escapePanel .stat{background:rgba(18,38,44,.9);border:1.5px solid #d9a84e;border-radius:12px;padding:12px 20px}
+#escapePanel .stat .v{font-size:32px;font-weight:700;color:#ffd873}
+#escapePanel .stat .k{font-size:15.5px;letter-spacing:1.5px;color:#e8d9ae}
+#helpbar{position:absolute;left:16px;bottom:104px;z-index:4;font-size:15.5px;color:rgba(243,229,195,.78);
+  background:rgba(8,18,22,.55);border-radius:8px;padding:4px 10px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="room" width="2560" height="1600"></canvas>
+  <div class="hud" id="topbar">
+    <div id="title">THE CLOCKMAKER'S LAST HOUR</div>
+    <div class="chip" id="locksChip">LOCKS <b>0/3</b></div>
+    <div class="chip" id="timeChip">TIME <b>00:00</b></div>
+    <div class="chip" id="hintsChip">HINTS <b>0</b></div>
+    <div id="objective">Objective: search the desk</div>
+  </div>
+  <div class="hud" id="bottombar">
+    <div id="invlabel">INVENTORY</div>
+    <div id="slots" style="display:flex;gap:10px"></div>
+    <div style="margin-left:auto;display:flex;gap:10px">
+      <button class="hbtn" id="journalBtn">JOURNAL</button>
+      <button class="hbtn" id="hintBtn">HINT</button>
+      <button class="hbtn" id="restartBtn">RESTART</button>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="tooltip"></div>
+
+  <div class="panel" id="keypadPanel">
+    <button class="closebtn" data-close>✕</button>
+    <h2>LOCK 1/3 · KEYPAD SAFE</h2>
+    <div class="sub">Enter <b>4 digits</b> — the hours of the four stopped clocks, left to right.</div>
+    <div id="kpDisplay">____</div>
+    <div id="kpGrid"></div>
+    <div class="sub" id="kpMsg" style="margin:14px 0 0">Type digits or click the keys. ⌫ clears.</div>
+  </div>
+
+  <div class="panel" id="dialPanel">
+    <button class="closebtn" data-close>✕</button>
+    <h2>LOCK 3/3 · SYMBOL DIAL</h2>
+    <div class="sub" id="dialSub">Three wheels. Click a wheel to turn it. The room itself remembers the order.</div>
+    <div id="dialWheels"></div>
+    <button class="bigbtn" id="dialOpen">TURN THE DIAL</button>
+    <div class="sub" id="dialMsg" style="margin:14px 0 0"></div>
+  </div>
+
+  <div class="panel" id="journalPanel">
+    <button class="closebtn" data-close>✕</button>
+    <h2>THE CLOCKMAKER'S JOURNAL</h2>
+    <div class="sub">Everything you have worked out, in ink.</div>
+    <ul id="journalEntries"></ul>
+  </div>
+
+  <div class="panel" id="escapePanel">
+    <h2>DAWN — YOU ARE OUT</h2>
+    <div class="sub">The last hour ends. Behind you, every clock in the workshop starts again at once.</div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="escTime">00:00</div><div class="k">ESCAPE TIME</div></div>
+      <div class="stat"><div class="v" id="escHints">0</div><div class="k">HINTS USED</div></div>
+      <div class="stat"><div class="v">3/3</div><div class="k">LOCKS OPENED</div></div>
+    </div>
+    <button class="bigbtn" id="playAgain">PLAY AGAIN</button>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
