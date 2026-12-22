@@ -11,13 +11,13 @@ export const W = 1280, H = 800;
 // Clickable regions in room view (logical 1280x800 coordinates).
 export const HOTSPOTS = [
   { id: 'desk', label: 'Desk — magnifier, journal, note', x: 24, y: 420, w: 348, h: 196 },
-  { id: 'clocks', label: 'Four stopped clocks', x: 34, y: 108, w: 356, h: 176 },
-  { id: 'grandfather', label: 'Grandfather clock', x: 348, y: 128, w: 186, h: 446 },
-  { id: 'safe', label: 'Lock 1/3 — keypad safe', x: 532, y: 282, w: 212, h: 196 },
+  { id: 'clocks', label: 'Four stopped clocks', x: 24, y: 104, w: 352, h: 224 },
+  { id: 'grandfather', label: 'Grandfather clock', x: 348, y: 76, w: 196, h: 500 },
+  { id: 'safe', label: 'Lock 1/3 — keypad safe', x: 518, y: 256, w: 224, h: 224 },
   { id: 'cabinet', label: 'Lock 2/3 — padlocked cabinet', x: 1002, y: 306, w: 262, h: 356 },
-  { id: 'door', label: 'Lock 3/3 — exit door & symbol dial', x: 738, y: 112, w: 230, h: 462 },
+  { id: 'door', label: 'Lock 3/3 — exit door & symbol dial', x: 726, y: 66, w: 262, h: 510 },
   { id: 'rug', label: 'Rug — symbols in the border', x: 330, y: 592, w: 620, h: 104 },
-  { id: 'window', label: 'Stained-glass window — dusk', x: 1006, y: 78, w: 252, h: 262 },
+  { id: 'window', label: 'Arched moon window — dusk', x: 1002, y: 66, w: 262, h: 276 },
 ];
 
 export function rr(x, a, b, w, h, r) { x.beginPath(); x.roundRect(a, b, w, h, r); }
@@ -39,10 +39,12 @@ function plate(x, cx, cy, w, h, lines) {
   x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
   rr(x, cx - w / 2, cy - h / 2, w, h, 7);
   const g = x.createLinearGradient(cx, cy - h / 2, cx, cy + h / 2);
-  g.addColorStop(0, '#1d3d46'); g.addColorStop(1, '#0f262e');
+  g.addColorStop(0, '#3d2c14'); g.addColorStop(0.45, '#1d3d46'); g.addColorStop(1, '#0f262e');
   x.fillStyle = g; x.fill();
   x.shadowColor = 'transparent';
   x.strokeStyle = 'rgba(232,200,122,.95)'; x.lineWidth = 2; x.stroke();
+  rr(x, cx - w / 2 + 5, cy - h / 2 + 5, w - 10, h - 10, 5);
+  x.strokeStyle = 'rgba(217,168,78,.38)'; x.lineWidth = 1.2; x.stroke();
   x.fillStyle = '#c9a24d';
   for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     x.beginPath(); x.arc(cx + sx * (w / 2 - 9), cy + sy * (h / 2 - 9), 3, 0, 7); x.fill();
@@ -227,48 +229,82 @@ function drawRug(x) {
   border.forEach((s, i) => {
     const u = 0.1 + i * 0.16;
     const top = qp(pts, u, 0.14), bot = qp(pts, u, 0.9);
-    drawSymbol(x, s, top[0], top[1], 13, 'rgba(232,200,122,.9)');
-    drawSymbol(x, s, bot[0], bot[1], 17, '#e8c87a');
+    drawSymbol(x, s, top[0], top[1], 14, 'rgba(232,200,122,.9)');
+    drawSymbol(x, s, bot[0], bot[1], 20, '#e8c87a');
   });
   // hero trio across the middle, squashed by the floor plane
   x.save(); x.translate(650, 650); x.scale(1, 0.62);
-  drawSymbol(x, 'moon', -128, 0, 34, '#f0d48a');
-  drawSymbol(x, 'gear', 0, 0, 34, '#f0d48a');
-  drawSymbol(x, 'key', 128, 0, 34, '#f0d48a');
+  drawSymbol(x, 'moon', -138, 0, 41, '#f0d48a');
+  drawSymbol(x, 'gear', 0, 0, 41, '#f0d48a');
+  drawSymbol(x, 'key', 138, 0, 41, '#f0d48a');
   x.restore();
 }
 
 function drawWindow(x, f) {
-  // stained glass on the right wall, receding toward the back corner
-  const pts = [[1012, 118], [1252, 76], [1252, 300], [1012, 338]];
+  // Tall arched moon window on the right wall: deep teal night glass, one
+  // big crescent, a few stars, dark mullions — a single quiet shape instead
+  // of a coloured checkerboard fighting the door for attention.
   castShadow(x, [[1006, 344], [1258, 308], [1258, 330], [1006, 368]], 0.3);
-  const cols = ['#d98f3e', '#b0522f', '#2f7284', '#c99a42', '#65304e', '#3f8474'];
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) {
-    const cell = [qp(pts, c / 4, r / 5), qp(pts, (c + 1) / 4, r / 5),
-      qp(pts, (c + 1) / 4, (r + 1) / 5), qp(pts, c / 4, (r + 1) / 5)];
-    fillPoly(x, cell, cols[(r * 4 + c * 2) % 6], 'rgba(30,18,6,.9)', 3);
+  const arch = () => {
+    x.beginPath();
+    x.moveTo(1030, 330);
+    x.lineTo(1030, 190);
+    x.quadraticCurveTo(1030, 96, 1132, 88);
+    x.quadraticCurveTo(1236, 82, 1236, 172);
+    x.lineTo(1236, 306);
+    x.quadraticCurveTo(1132, 322, 1030, 330);
+    x.closePath();
+  };
+  x.save(); arch(); x.clip();
+  const sky = x.createLinearGradient(1030, 330, 1236, 82);
+  if (f.escaped) {
+    sky.addColorStop(0, '#c97e4e'); sky.addColorStop(0.55, '#e8b478'); sky.addColorStop(1, '#f8e2ae');
+  } else {
+    sky.addColorStop(0, '#12333e'); sky.addColorStop(0.55, '#1d4a56'); sky.addColorStop(1, '#2c6470');
   }
-  // sun medallion in the glass
-  const med = qp(pts, 0.5, 0.42);
-  x.save(); x.translate(med[0], med[1]); x.scale(0.72, 1);
-  const mg = x.createRadialGradient(0, 0, 4, 0, 0, 44);
-  mg.addColorStop(0, f.escaped ? 'rgba(255,246,216,.95)' : 'rgba(255,233,176,.88)');
-  mg.addColorStop(1, 'rgba(255,180,90,.08)');
-  x.beginPath(); x.arc(0, 0, 44, 0, 7); x.fillStyle = mg; x.fill();
-  x.strokeStyle = 'rgba(90,64,20,.75)'; x.lineWidth = 3.5; x.stroke(); x.restore();
-  // dusk gradient settling over the glass, brighter toward the sun
-  x.save(); poly(x, pts); x.clip();
-  const wg3 = x.createLinearGradient(1012, 338, 1252, 76);
-  wg3.addColorStop(0, 'rgba(20,40,52,.34)'); wg3.addColorStop(0.55, 'rgba(20,40,52,0)');
-  wg3.addColorStop(1, 'rgba(255,214,140,.18)');
-  x.fillStyle = wg3; x.fillRect(1006, 70, 252, 274); x.restore();
-  poly(x, pts); x.strokeStyle = '#241806'; x.lineWidth = 9; x.stroke();
-  poly(x, pts); x.strokeStyle = 'rgba(217,168,78,.55)'; x.lineWidth = 2.5; x.stroke();
-  // light shaft raking down-left across the room, dust hanging in it
+  x.fillStyle = sky; x.fillRect(1024, 76, 220, 262);
+  // crescent moon, upper right of the arch, with a soft halo
+  x.save(); x.globalCompositeOperation = 'lighter';
+  const halo = x.createRadialGradient(1182, 152, 6, 1182, 152, 92);
+  halo.addColorStop(0, f.escaped ? 'rgba(255,240,190,.75)' : 'rgba(255,233,176,.5)');
+  halo.addColorStop(1, 'rgba(255,233,176,0)');
+  x.fillStyle = halo; x.beginPath(); x.arc(1182, 152, 92, 0, 7); x.fill(); x.restore();
+  drawSymbol(x, 'moon', 1182, 152, 42, f.escaped ? '#fff3c8' : '#f0d48a');
+  // stars, deterministic scatter
+  x.fillStyle = 'rgba(255,243,200,.9)';
+  let ss = 424243;
+  for (let i = 0; i < 30; i++) {
+    ss = (ss * 16807) % 2147483647; const u = ss / 2147483647;
+    ss = (ss * 16807) % 2147483647; const v = ss / 2147483647;
+    const px = 1044 + u * 178, py = 96 + v * 218;
+    if (Math.hypot(px - 1182, py - 152) < 56) continue;
+    x.beginPath(); x.arc(px, py, 1.3 + v * 1.7, 0, 7); x.fill();
+  }
+  // rooftops silhouette along the sill
+  x.fillStyle = 'rgba(10,26,32,.88)';
+  x.beginPath(); x.moveTo(1024, 338); x.lineTo(1024, 300); x.lineTo(1078, 272);
+  x.lineTo(1128, 302); x.lineTo(1176, 278); x.lineTo(1244, 308); x.lineTo(1244, 338);
+  x.closePath(); x.fill();
+  x.fillStyle = 'rgba(255,214,140,.9)';
+  for (const [wx, wy] of [[1064, 306], [1112, 314], [1160, 304], [1204, 314]]) x.fillRect(wx, wy, 8, 11);
+  // mullions: one vertical, two horizontal, following the wall's recession
+  x.strokeStyle = 'rgba(24,16,6,.92)'; x.lineWidth = 9;
+  x.beginPath(); x.moveTo(1133, 84); x.lineTo(1133, 322); x.stroke();
+  x.lineWidth = 7;
+  x.beginPath(); x.moveTo(1028, 196); x.lineTo(1238, 178); x.stroke();
+  x.beginPath(); x.moveTo(1028, 266); x.lineTo(1238, 248); x.stroke();
+  // glass glint
+  fillPoly(x, [[1052, 330], [1148, 92], [1184, 88], [1104, 326]], 'rgba(210,240,240,.10)');
+  x.restore();
+  arch(); x.strokeStyle = '#241806'; x.lineWidth = 11; x.stroke();
+  arch(); x.strokeStyle = 'rgba(217,168,78,.6)'; x.lineWidth = 3; x.stroke();
+  // sill
+  fillPoly(x, [[1018, 332], [1248, 306], [1258, 322], [1026, 350]], '#3a2410', '#1c1006', 3);
+  // soft moonlight shaft raking down-left across the room, dust hanging in it
   x.save(); x.globalCompositeOperation = 'lighter';
   const shaft = x.createLinearGradient(1120, 200, 480, 660);
-  shaft.addColorStop(0, f.escaped ? 'rgba(255,226,160,.30)' : 'rgba(255,196,110,.20)');
-  shaft.addColorStop(1, 'rgba(255,196,110,0)');
+  shaft.addColorStop(0, f.escaped ? 'rgba(255,226,160,.30)' : 'rgba(190,224,220,.16)');
+  shaft.addColorStop(1, 'rgba(190,224,220,0)');
   fillPoly(x, [[1018, 150], [1246, 110], [760, 690], [420, 640]], shaft);
   fillPoly(x, [[1018, 300], [1246, 272], [980, 700], [700, 676]], shaft);
   x.fillStyle = 'rgba(255,236,190,.75)';
@@ -283,21 +319,21 @@ function drawWindow(x, f) {
 }
 
 function drawWallClocks(x) {
-  // four stopped clocks receding along the left wall — faces ellipse with
-  // the wall plane, brass time tags stay horizontal and readable
-  const spots = [[76, 198, 52], [166, 190, 47], [248, 184, 42], [318, 180, 37]];
+  // four stopped clocks on the left wall — faces stay near-round (only the
+  // slightest perspective squeeze), brass time tags horizontal and readable
+  const spots = [[66, 192, 47], [158, 186, 43], [244, 182, 39], [320, 178, 34]];
   CLOCK_TIMES.forEach(([hh, mm], i) => {
     const [cx, cy, r] = spots[i];
-    x.save(); x.translate(cx + 7, cy + 8); x.scale(0.66, 1);
+    x.save(); x.translate(cx + 7, cy + 8); x.scale(0.9, 1);
     x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = 'rgba(0,0,0,.45)'; x.fill(); x.restore();
     // wooden case ring behind the face
-    x.save(); x.translate(cx, cy); x.scale(0.66, 1);
+    x.save(); x.translate(cx, cy); x.scale(0.9, 1);
     x.beginPath(); x.arc(0, 0, r * 1.14, 0, 7); x.fillStyle = '#4a2c12'; x.fill();
     x.strokeStyle = '#c9a24d'; x.lineWidth = 3; x.stroke(); x.restore();
-    x.save(); x.translate(cx, cy); x.scale(0.66, 1); x.translate(-cx, -cy);
+    x.save(); x.translate(cx, cy); x.scale(0.9, 1); x.translate(-cx, -cy);
     clockFace(x, cx, cy, r, hh, mm); x.restore();
     // glass glint
-    x.save(); x.translate(cx - r * 0.22, cy - r * 0.34); x.rotate(-0.6); x.scale(0.66, 1);
+    x.save(); x.translate(cx - r * 0.22, cy - r * 0.34); x.rotate(-0.6); x.scale(0.9, 1);
     x.beginPath(); x.ellipse(0, 0, r * 0.34, r * 0.13, 0, 0, 7);
     x.fillStyle = 'rgba(255,255,255,.20)'; x.fill(); x.restore();
     plate(x, cx, cy + r + 24, 74, 32, [[`${hh}:${String(mm).padStart(2, '0')}`, 20, '#ffd873']]);
@@ -341,7 +377,7 @@ function drawDesk(x, tex, f, t) {
   x.beginPath(); x.ellipse(105, 452, 47, 9, 0, 0, 7);
   x.fillStyle = 'rgba(255,236,180,.95)'; x.fill();
   // journal lying on the top plane
-  x.save(); x.translate(218, 508); x.transform(1, -0.1, -0.28, 0.58, 0, 0);
+  x.save(); x.translate(188, 514); x.transform(1, -0.1, -0.28, 0.58, 0, 0);
   x.fillStyle = 'rgba(0,0,0,.4)'; rr(x, -74, -44, 152, 96, 7); x.fill();
   x.fillStyle = '#7a2432'; rr(x, -78, -50, 152, 96, 7); x.fill();
   x.strokeStyle = '#d9a84e'; x.lineWidth = 3; rr(x, -66, -39, 128, 74, 5); x.stroke();
@@ -355,7 +391,7 @@ function drawDesk(x, tex, f, t) {
   x.fillText('Four clocks', 0, -12); x.fillText('stopped at', 0, 8); x.fillText('my last hour…', 0, 28);
   x.restore();
   // scattered gears + tools on the top
-  gear(x, 138, 530, 16, '#c9a24d', 0.4); gear(x, 166, 540, 11, '#9a7a34', 1.2);
+  gear(x, 288, 534, 15, '#c9a24d', 0.4); gear(x, 314, 542, 10, '#9a7a34', 1.2);
   x.strokeStyle = '#cfd8dc'; x.lineWidth = 5; x.lineCap = 'round';
   x.beginPath(); x.moveTo(292, 516); x.lineTo(336, 502); x.stroke();
   if (!f.magnifier) {
@@ -374,6 +410,10 @@ function drawDesk(x, tex, f, t) {
 }
 
 function drawGrandfather(x, tex, f, t) {
+  // hero scale: the tall clock anchors the left-centre of the recompose
+  x.save();
+  x.translate(6, 0);
+  x.transform(1.08, 0, 0, 1.08, 427 * (1 - 1.08), 570 * (1 - 1.08));
   castShadow(x, [[330, 592], [560, 592], [528, 570], [356, 570]], 0.45);
   // side face (depth) then the tall front
   texQuad(x, tex.wood, [[498, 158], [532, 182], [532, 570], [498, 570]], 'rgba(16,8,3,.5)');
@@ -428,11 +468,13 @@ function drawGrandfather(x, tex, f, t) {
   x.fillStyle = '#2a1a0a'; x.fillRect(344, 554, 188, 22);
   x.fillStyle = '#c9a24d'; x.fillRect(344, 554, 188, 3);
   glowPool(x, 427, 300, 210, '255,214,140', 0.16);
+  x.restore();
 }
 
 function drawSafe(x, tex, state) {
   const f = state.flags;
-  x.save(); x.translate(-12, 0); // keep the swung keypad door clear of the arch
+  x.save(); x.translate(-20, 0); // keep the swung keypad door clear of the arch
+  x.transform(1.1, 0, 0, 1.1, 626 * (1 - 1.1), 466 * (1 - 1.1));
   // shelf above: jars, books, gears — the workshop answers itself
   x.fillStyle = '#2a1a0a'; x.fillRect(536, 278, 196, 10);
   x.fillStyle = '#c9a24d'; x.fillRect(536, 278, 196, 2.5);
@@ -486,12 +528,11 @@ function drawSafe(x, tex, state) {
       gear(x, 604, 371, 13, '#e8c87a', 0.4); gear(x, 630, 374, 9.5, '#c9a24d', 1.1);
       x.fillStyle = '#f0d48a';
       for (let i = 0; i < 4; i++) { x.beginPath(); x.ellipse(656, 380 - i * 5, 11, 4, 0, 0, 7); x.fill(); }
-      x.save(); x.translate(612, 420); x.rotate(-0.04);
-      x.drawImage(tex.paper, -34, -20, 68, 40);
-      x.strokeStyle = 'rgba(122,90,36,.8)'; x.lineWidth = 2; x.strokeRect(-34, -20, 68, 40);
-      x.fillStyle = '#4a3418'; x.font = 'italic 600 13.5px Cormorant, Georgia'; x.textAlign = 'center';
-      x.fillText('wind it…', 0, 5); x.restore();
-      gear(x, 664, 424, 11, '#9a7a34', 0.8);
+      x.save(); x.translate(614, 422); x.rotate(-0.04);
+      x.drawImage(tex.paper, -44, -25, 88, 50);
+      x.strokeStyle = 'rgba(122,90,36,.8)'; x.lineWidth = 2; x.strokeRect(-44, -25, 88, 50);
+      x.fillStyle = '#4a3418'; x.font = 'italic 700 17px Cormorant, Georgia'; x.textAlign = 'center';
+      x.fillText('wind it…', 0, 6); x.restore();
     }
     // open door swung toward the viewer on the right, keypad on its face
     const doorPts = [[704, 312], [738, 334], [738, 486], [704, 460]];
@@ -503,9 +544,9 @@ function drawSafe(x, tex, state) {
     x.fillStyle = '#7df0c8'; x.font = '700 13px monospace'; x.textAlign = 'center';
     x.fillText('7294', disp[0], disp[1] + 6);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-      const p = qp(doorPts, 0.3 + c * 0.2, 0.42 + r * 0.17);
-      x.fillStyle = '#1d3038'; rr(x, p[0] - 7, p[1] - 7.5, 14, 15, 4); x.fill();
-      x.fillStyle = '#f3e5c3'; x.font = '700 11px Barlow';
+      const p = qp(doorPts, 0.27 + c * 0.19, 0.42 + r * 0.17);
+      x.fillStyle = '#1d3038'; rr(x, p[0] - 5.5, p[1] - 7.5, 11, 15, 4); x.fill();
+      x.fillStyle = '#f3e5c3'; x.font = '700 10.5px Barlow';
       x.fillText(String(r * 3 + c + 1), p[0], p[1] + 4.5);
     }
   } else {
@@ -530,6 +571,10 @@ function drawSafe(x, tex, state) {
 }
 
 function drawDoor(x, tex, f, t) {
+  // hero scale: arched door + dial are the cover's right-hand anchor
+  x.save();
+  x.translate(14, 0);
+  x.transform(1.07, 0, 0, 1.07, 852 * (1 - 1.07), 570 * (1 - 1.07));
   castShadow(x, [[736, 592], [972, 592], [956, 570], [752, 570]], 0.45);
   const cx = 852, x0 = 748, x1 = 956, archY = 196, baseY = 570;
   // stone arch surround
@@ -603,7 +648,7 @@ function drawDoor(x, tex, f, t) {
 
   // symbol dial built into the leaf, big enough to read at judge scale
   const dialCx = f.escaped ? 920 : cx, dialCy = f.escaped ? 268 : 258;
-  const dialR = f.escaped ? 40 : 66;
+  const dialR = f.escaped ? 40 : 73;
   glowPool(x, dialCx, dialCy, dialR * 2.4, '255,216,115', f.fuseIn ? 0.5 : 0.18);
   const dg2 = x.createConicGradient(0, dialCx, dialCy);
   dg2.addColorStop(0, '#f0d48a'); dg2.addColorStop(0.25, '#9a7a34');
@@ -668,6 +713,7 @@ function drawDoor(x, tex, f, t) {
     fillPoly(x, [[768, 570], [940, 570], [1060, 712], [640, 712]], 'rgba(255,205,120,.20)');
     x.restore();
   }
+  x.restore();
 }
 
 function drawCabinet(x, tex, f) {
@@ -731,22 +777,22 @@ function drawCabinet(x, tex, f) {
     const lock = qp(pts, 0.5, 0.52);
     x.fillStyle = '#26313a'; rr(x, lock[0] - 46, lock[1] - 66, 92, 26, 7); x.fill();
     x.strokeStyle = '#c9a24d'; x.lineWidth = 2.5; x.stroke();
-    x.strokeStyle = '#39444c'; x.lineWidth = 13;
-    x.beginPath(); x.arc(lock[0], lock[1] - 34, 27, Math.PI, 0); x.stroke();
-    const pg = x.createLinearGradient(lock[0] - 34, lock[1], lock[0] + 34, lock[1] + 70);
+    x.strokeStyle = '#39444c'; x.lineWidth = 16;
+    x.beginPath(); x.arc(lock[0], lock[1] - 40, 33, Math.PI, 0); x.stroke();
+    const pg = x.createLinearGradient(lock[0] - 42, lock[1], lock[0] + 42, lock[1] + 86);
     pg.addColorStop(0, '#e8c87a'); pg.addColorStop(0.5, '#c9a24d'); pg.addColorStop(1, '#9a7a34');
     x.save();
-    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 12; x.shadowOffsetY = 5;
-    rr(x, lock[0] - 34, lock[1] - 34, 68, 76, 11); x.fillStyle = pg; x.fill();
+    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 14; x.shadowOffsetY = 6;
+    rr(x, lock[0] - 42, lock[1] - 40, 84, 94, 13); x.fillStyle = pg; x.fill();
     x.restore();
-    x.strokeStyle = '#8a6420'; x.lineWidth = 3.5; rr(x, lock[0] - 34, lock[1] - 34, 68, 76, 11); x.stroke();
-    x.fillStyle = '#241806'; x.beginPath(); x.arc(lock[0], lock[1] - 2, 9, 0, 7); x.fill();
-    x.fillRect(lock[0] - 5, lock[1] - 2, 10, 24);
-    glowPool(x, lock[0], lock[1], 105, '255,216,115', 0.28);
+    x.strokeStyle = '#8a6420'; x.lineWidth = 4; rr(x, lock[0] - 42, lock[1] - 40, 84, 94, 13); x.stroke();
+    x.fillStyle = '#241806'; x.beginPath(); x.arc(lock[0], lock[1] + 2, 11, 0, 7); x.fill();
+    x.fillRect(lock[0] - 6, lock[1] + 2, 12, 30);
+    glowPool(x, lock[0], lock[1], 125, '255,216,115', 0.3);
   }
   const platePos = qp(pts, 0.5, 0.13);
-  plate(x, platePos[0], platePos[1], 208, 42, [
-    [f.cabinetOpen ? 'LOCK 2/3 · OPEN ✓' : 'LOCK 2/3 · PADLOCK', 18, '#ffd873'],
+  plate(x, platePos[0], platePos[1], 228, 46, [
+    [f.cabinetOpen ? 'LOCK 2/3 · OPEN ✓' : 'LOCK 2/3 · PADLOCK', 19.5, '#ffd873'],
   ]);
 }
 
@@ -780,7 +826,7 @@ function drawForeground(x, tex, f, t) {
   const lx = 644, ly = 150 + Math.sin(t * 1.3) * 3;
   x.strokeStyle = 'rgba(20,12,4,.9)'; x.lineWidth = 4;
   x.beginPath(); x.moveTo(lx, 40); x.lineTo(lx, ly - 44); x.stroke();
-  glowPool(x, lx, ly, 240, '255,205,120', 0.4 + Math.sin(t * 6.1) * 0.03);
+  glowPool(x, lx, ly, 290, '255,205,120', 0.46 + Math.sin(t * 6.1) * 0.03);
   x.fillStyle = '#26313a';
   x.beginPath(); x.moveTo(lx - 34, ly - 30); x.lineTo(lx + 34, ly - 30);
   x.lineTo(lx + 16, ly - 52); x.lineTo(lx - 16, ly - 52); x.closePath(); x.fill();
@@ -792,9 +838,19 @@ function drawForeground(x, tex, f, t) {
   x.beginPath(); x.moveTo(lx, ly - 30); x.lineTo(lx, ly + 34); x.stroke();
   x.fillStyle = '#26313a'; x.fillRect(lx - 28, ly + 34, 56, 10);
   x.beginPath(); x.arc(lx, ly + 52, 7, 0, 7); x.strokeStyle = '#c9a24d'; x.lineWidth = 3; x.stroke();
-  // near corner props: gear leaning right, crate + candle left
-  gear(x, 1218, 688, 46, '#6a4f22', 0.5);
-  gear(x, 1218, 688, 46, 'rgba(232,200,122,.35)', 0.5);
+  // foreground framing silhouettes: a big gear cropped by the bottom-right
+  // corner and the near edge of a workbench bottom-left — depth in front of
+  // the room, kept clear of every hotspot and label
+  gear(x, 1246, 716, 84, 'rgba(38,26,12,.94)', 0.5);
+  gear(x, 1246, 716, 84, 'rgba(232,200,122,.30)', 0.5);
+  gear(x, 1168, 676, 38, 'rgba(38,26,12,.88)', 1.1);
+  fillPoly(x, [[0, 648], [168, 630], [186, 712], [0, 736]], 'rgba(26,16,7,.94)');
+  fillPoly(x, [[0, 648], [168, 630], [174, 646], [0, 666]], 'rgba(122,84,40,.85)');
+  gear(x, 34, 706, 52, 'rgba(38,26,12,.92)', 0.9);
+  gear(x, 34, 706, 52, 'rgba(232,200,122,.26)', 0.9);
+  // hanging gear silhouettes in the top corners, cropped by the frame
+  gear(x, 8, 58, 54, 'rgba(30,20,10,.85)', 0.4);
+  gear(x, 1274, 52, 48, 'rgba(30,20,10,.85)', 1.0);
   texQuad(x, tex.wood, [[0, 652], [128, 638], [134, 726], [0, 742]], 'rgba(16,8,3,.42)');
   glowPool(x, 66, 624, 120, '255,205,120', 0.4);
   x.fillStyle = '#ead9ac'; rr(x, 56, 616, 20, 30, 4); x.fill();

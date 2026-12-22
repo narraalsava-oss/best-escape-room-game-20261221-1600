@@ -77,7 +77,7 @@ function escapeRoom() {
   state.escapedAt = Date.now();
   state.showEscape = true;
   progress(state); sfx.escape();
-  setView('room');
+  setView('escape'); // full-frame dawn door view
   toast('Moon, gear, key. Dawn pours in — you are out.');
 }
 

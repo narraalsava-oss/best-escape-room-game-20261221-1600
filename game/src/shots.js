@@ -24,7 +24,7 @@ export function applyShot(state, shot) {
     note(state, 'Four stopped clocks: 7:05, 2:40, 9:15, 4:55 — the hours are 7, 2, 9, 4.');
     note(state, 'A four-digit code, left to right. The keypad safe wants exactly that.');
     state.view = 'clocks';
-    state.openJournal = true;
+    state.openJournal = false; // the open journal is drawn full-frame in the view
   } else if (shot === 'keypad') {
     f.magnifier = f.engravingRead = f.clocksRead = true;
     give(state, 'magnifier');
@@ -44,7 +44,7 @@ export function applyShot(state, shot) {
     ['magnifier', 'windingKey', 'tornNote', 'brassKey', 'screwdriver', 'fuse']
       .forEach((i) => give(state, i));
     state.escapedAt = state.startedAt + 252_000;
-    state.view = 'room';
+    state.view = 'escape'; // full-frame dawn door, not the room with a panel
     state.showEscape = true;
   } else {
     return false;
