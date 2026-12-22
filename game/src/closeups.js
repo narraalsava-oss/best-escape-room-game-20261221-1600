@@ -21,12 +21,12 @@ export const CLOSEUP_HOTSPOTS = {
   door: [{ id: 'door-panel', label: 'Fuse panel beside the dial', x: 300, y: 420, w: 300, h: 190 }],
 };
 
-function caption(x, text) {
-  rr(x, 300, 640, 680, 50, 12);
+function caption(x, text, cx = 640, w = 680) {
+  rr(x, cx - w / 2, 640, w, 50, 12);
   x.fillStyle = 'rgba(10,24,30,.96)'; x.fill();
   x.strokeStyle = '#d9a84e'; x.lineWidth = 2; x.stroke();
   x.fillStyle = '#f7ead0'; x.font = '500 21px Barlow'; x.textAlign = 'center';
-  x.fillText(text, 640, 672);
+  x.fillText(text, cx, 672);
 }
 function backHint(x) {
   x.fillStyle = 'rgba(243,229,195,.9)'; x.font = '700 17px Barlow'; x.textAlign = 'left';
@@ -39,6 +39,12 @@ export function drawCloseup(x, state, t) {
   backHint(x);
 
   if (view === 'clocks') {
+    // timber beam the clocks hang from, so the close-up sits in the room
+    x.drawImage(tex.wood, 56, 196, 812, 392);
+    x.fillStyle = 'rgba(16,8,3,.42)'; x.fillRect(56, 196, 812, 392);
+    x.strokeStyle = '#c9a24d'; x.lineWidth = 3; x.strokeRect(56, 196, 812, 392);
+    x.fillStyle = '#241408'; x.fillRect(44, 182, 836, 20);
+    x.fillStyle = '#c9a24d'; x.fillRect(44, 200, 836, 3);
     plaque(x, 462, 118, 'CLUE IN PLAIN SIGHT — FOUR CLOCKS STOPPED', 'the hours, left to right, are four digits', 600);
     CLOCK_TIMES.forEach(([hh, mm], i) => {
       const cx = 178 + i * 196;
@@ -121,24 +127,46 @@ export function drawCloseup(x, state, t) {
     x.fillStyle = ig; rr(x, 150, 140, 520, 520, 22); x.fill();
     x.strokeStyle = '#c9a24d'; x.lineWidth = 7; rr(x, 176, 166, 468, 468, 16); x.stroke();
     if (f.safeOpen) {
-      x.fillStyle = '#0d1419'; rr(x, 206, 196, 408, 408, 12); x.fill();
+      // interior with depth: lit back wall, side jambs, shelf, velvet tray
+      const sg3 = x.createRadialGradient(410, 300, 30, 410, 400, 330);
+      sg3.addColorStop(0, '#7a5a34'); sg3.addColorStop(0.55, '#4a3520'); sg3.addColorStop(1, '#20140c');
+      rr(x, 206, 196, 408, 408, 12); x.fillStyle = sg3; x.fill();
+      x.beginPath(); x.moveTo(206, 196); x.lineTo(252, 240); x.lineTo(252, 560); x.lineTo(206, 604);
+      x.closePath(); x.fillStyle = 'rgba(255,214,140,.20)'; x.fill();
+      x.beginPath(); x.moveTo(614, 196); x.lineTo(568, 240); x.lineTo(568, 560); x.lineTo(614, 604);
+      x.closePath(); x.fillStyle = 'rgba(0,0,0,.45)'; x.fill();
+      x.beginPath(); x.moveTo(206, 196); x.lineTo(614, 196); x.lineTo(568, 240); x.lineTo(252, 240);
+      x.closePath(); x.fillStyle = 'rgba(0,0,0,.52)'; x.fill();
+      x.fillStyle = '#6a4a26'; x.fillRect(240, 452, 340, 14);
+      x.fillStyle = '#a87f42'; x.fillRect(240, 452, 340, 4);
+      x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(240, 466, 340, 12);
+      gear(x, 292, 528, 26, '#9a7a34', 0.4); gear(x, 342, 542, 18, '#c9a24d', 1.1);
+      x.fillStyle = '#f0d48a';
+      for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(520, 548 - i * 9, 24, 8, 0, 0, 7); x.fill(); }
       if (!f.safeLooted) {
         x.save(); x.globalCompositeOperation = 'lighter';
-        const kg = x.createRadialGradient(410, 330, 8, 410, 330, 190);
-        kg.addColorStop(0, 'rgba(255,216,115,.5)'); kg.addColorStop(1, 'rgba(255,216,115,0)');
-        x.fillStyle = kg; x.beginPath(); x.arc(410, 330, 190, 0, 7); x.fill(); x.restore();
-        drawSymbol(x, 'key', 410, 330, 78, '#ffd873');
+        const kg = x.createRadialGradient(410, 330, 8, 410, 330, 210);
+        kg.addColorStop(0, 'rgba(255,216,115,.55)'); kg.addColorStop(1, 'rgba(255,216,115,0)');
+        x.fillStyle = kg; x.beginPath(); x.arc(410, 330, 210, 0, 7); x.fill(); x.restore();
+        x.fillStyle = '#5d2430'; rr(x, 272, 392, 276, 52, 12); x.fill();
+        x.strokeStyle = 'rgba(217,168,78,.8)'; x.lineWidth = 3; x.stroke();
+        drawSymbol(x, 'key', 410, 332, 80, '#ffd873');
         x.fillStyle = '#f3e5c3'; x.font = '700 27px Barlow'; x.textAlign = 'center';
-        x.fillText('WINDING KEY', 410, 452);
-        x.drawImage(tex.paper, 300, 486, 220, 96);
-        x.strokeStyle = 'rgba(122,90,36,.8)'; x.lineWidth = 3; x.strokeRect(300, 486, 220, 96);
-        x.fillStyle = '#4a3418'; x.font = 'italic 700 26px Cormorant, Georgia';
-        x.fillText('Torn note:', 410, 526);
+        x.fillText('WINDING KEY', 410, 428);
+        x.save(); x.translate(410, 518); x.rotate(-0.02);
+        x.drawImage(tex.paper, -118, -40, 236, 80);
+        x.strokeStyle = 'rgba(122,90,36,.8)'; x.lineWidth = 3; x.strokeRect(-118, -40, 236, 80);
+        x.fillStyle = '#4a3418'; x.font = 'italic 700 25px Cormorant, Georgia';
+        x.fillText('Torn note:', 0, -6);
         x.font = 'italic 600 24px Cormorant, Georgia';
-        x.fillText('“wind the tall clock”', 410, 558);
+        x.fillText('“wind the tall clock”', 0, 26);
+        x.restore();
       } else {
-        x.fillStyle = '#7df0c8'; x.font = '700 40px Barlow'; x.textAlign = 'center';
-        x.fillText('EMPTY — OPEN ✓', 410, 420);
+        x.fillStyle = '#5d2430'; rr(x, 272, 392, 276, 52, 12); x.fill();
+        x.strokeStyle = 'rgba(217,168,78,.8)'; x.lineWidth = 3; x.stroke();
+        gear(x, 356, 418, 20, '#e8c87a', 0.4); gear(x, 408, 422, 14, '#c9a24d', 1.1);
+        x.fillStyle = '#7df0c8'; x.font = '700 34px Barlow'; x.textAlign = 'center';
+        x.fillText('OPEN ✓ — KEY TAKEN', 410, 340);
       }
     } else {
       x.fillStyle = '#0d1c22'; rr(x, 246, 210, 328, 92, 14); x.fill();
@@ -155,7 +183,7 @@ export function drawCloseup(x, state, t) {
     }
     caption(x, f.safeOpen
       ? 'Inside: a winding key and a torn note. Click to take both.'
-      : 'The keypad wants 4 digits. The four stopped clocks already told you them.');
+      : 'The keypad wants 4 digits — the stopped clocks told you them.', 452, 620);
   }
 
   if (view === 'grandfather') {
@@ -284,7 +312,7 @@ export function drawCloseup(x, state, t) {
     }
     x.fillStyle = '#c9a24d'; x.beginPath(); x.arc(548, 560, 17, 0, 7); x.fill();
     caption(x, f.fuseIn
-      ? 'Power hums through the dial. The rug border remembers the order.'
-      : 'A dead dial and a screwed-shut fuse panel. Tools first, symbols after.');
+      ? 'Power hums through the dial. The rug remembers the order.'
+      : 'A dead dial, a screwed-shut panel. Tools first, symbols after.', 452, 620);
   }
 }
